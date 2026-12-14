@@ -107,6 +107,9 @@ def words_for(spec, lang=None):
             return f"{w['pawn']} {m.group(1)}{'=' + w[m.group(2)] if m.group(2) else ''}"
         return None
 
+    # words that already name a move: a square right after one of them is part of that name ("Кон e6"), not a pawn move
+    name_words = {w[k].lower() for k in ("K", "Q", "R", "B", "N", "takes", "pawn")}
+
     def text(s, html, all_moves, names_only=False):
         parts = re.split(r"(\s+)", s)
         toks = [TOK_RE.match(x) if x and not x.isspace() else None for x in parts]
@@ -119,11 +122,16 @@ def words_for(spec, lang=None):
                 continue
             pj = next((j for j in range(i - 1, -1, -1) if toks[j]), None)
             nj = next((j for j in range(i + 1, len(parts)) if toks[j]), None)
+            after_name = pj is not None and toks[pj]["core"].lower() in name_words and not stop[pj]
             prev = pj is not None and movish[pj] and not stop[pj]
             # a move in brackets after a square is an example, not a continuation: "guard f7 (13...Rf8)"
             nxt = nj is not None and movish[nj] and not m["punct"] and not toks[nj]["pre"].startswith("(")
-            nm = name(m["core"], all_moves or bool(m["num"]) or prev or nxt)
+            nm = name(m["core"], not after_name and (all_moves or bool(m["num"]) or prev or nxt))
             if nm is None:
+                out.append(x)
+                continue
+            # the text already names the move and gives the notation in brackets: "Кон e6 (16.Ne6)" stays as written
+            if m["pre"].startswith("(") and re.sub(r"[+#!?]", "", "".join(parts[:i])).rstrip().endswith(nm):
                 out.append(x)
                 continue
             san = f"{m['num'] or ''}{m['core']}{m['ann']}"
