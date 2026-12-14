@@ -9,6 +9,7 @@ Writes OUT/games.pgn (standard chess only, oldest first) and OUT/last.pgn (the m
 import argparse
 import json
 import pathlib
+import re
 import sys
 import time
 import urllib.error
@@ -29,6 +30,17 @@ def get(url):
                 time.sleep(2 + attempt * 3)
                 continue
             raise
+
+
+def pgn_of(g):
+    """The game's PGN, with its Link header set to the game's chess.com URL.
+
+    chess.com started putting a UUID in the PGN's Link header (game/live/59d19552-...), while the API's "url"
+    keeps the numeric id that the report uses for page names and links."""
+    pgn = g["pgn"].strip()
+    if g.get("url"):
+        pgn = re.sub(r'\[Link "[^"]*"\]', lambda m: f'[Link "{g["url"]}"]', pgn, count=1)
+    return pgn
 
 
 def main():
@@ -60,9 +72,9 @@ def main():
         sys.exit("No standard chess games found.")
     games.sort(key=lambda g: g["end_time"])
 
-    (out / "last.pgn").write_text(games[-1]["pgn"].strip() + "\n", encoding="utf-8")
+    (out / "last.pgn").write_text(pgn_of(games[-1]) + "\n", encoding="utf-8")
     if not a.last_only:
-        (out / "games.pgn").write_text("\n\n".join(g["pgn"].strip() for g in games) + "\n", encoding="utf-8")
+        (out / "games.pgn").write_text("\n\n".join(pgn_of(g) for g in games) + "\n", encoding="utf-8")
         tc = {}
         for g in games:
             tc[g.get("time_class", "?")] = tc.get(g.get("time_class", "?"), 0) + 1
