@@ -889,7 +889,11 @@ def main():
                 f'<span class="fold-all"><button type="button" data-fold="open">{L["expand"]}</button>'
                 f'<button type="button" data-fold="close">{L["collapse"]}</button></span></summary>'
                 f'<ol>{"".join(toc)}</ol></details></nav>')
-        if tiles:
+        if spec.get("top_cards"):  # cards_section.py: compact cards with a Today / 7 / 30 days / All switch
+            body.append(T(spec["top_cards"]))
+            if spec.get("score_note"):
+                body.append(f'<p class="hint" style="margin:-6px 0 12px">{T(spec["score_note"])}</p>')
+        elif tiles:
             body.append(f'<div class="tiles">{tiles}</div>')
             if spec.get("score_note"):
                 body.append(f'<p class="hint" style="margin:-6px 0 12px">{T(spec["score_note"])}</p>')
