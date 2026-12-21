@@ -41,11 +41,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("username")
     ap.add_argument("--dir", required=True, help="the report's data folder")
+    ap.add_argument("--game", help="live game id or URL, when the public API does not list the game yet")
     a = ap.parse_args()
     env = dict(os.environ, PYTHONIOENCODING="utf-8", ANALYZE_LAST="1")
     t0 = time.time()
     pgn = os.path.join(a.dir, "last.pgn")
-    r = subprocess.run(py("fetch_games.py", a.username, "--last-only", "--dir", a.dir), env=env)
+    r = subprocess.run(py("fetch_games.py", a.username, "--last-only", "--dir", a.dir, *(["--game", a.game] if a.game else [])), env=env)
     if r.returncode:
         sys.exit("fetch_games.py failed")
     timing.start_run(game_id(pgn))             # the run is named after the game
