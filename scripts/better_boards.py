@@ -42,6 +42,7 @@ TX = {
     "line": dict(bg="По-добре: {line}. Шанс за вас: {good}% вместо {bad}% след {played}.",
                  en="Better: {line}. Your chances: {good}% instead of {bad}% after {played}.",
                  fr="Mieux : {line}. Vos chances : {good} % au lieu de {bad} % après {played}."),
+    "same": dict(bg="По-добре: {line}.", en="Better: {line}.", fr="Mieux : {line}."),  # equal chances say nothing
     "end": dict(bg="Край на варианта: {mat}.", en="End of the line: {mat}.", fr="Fin de la suite : {mat}."),
     "mate": dict(bg="Мат.", en="Mate.", fr="Mat."),
     "even": dict(bg="фигурите са равни", en="material is equal", fr="matériel égal"),
@@ -206,7 +207,7 @@ def viewer(sans, ply, r, me, sf_moves):
     played, better, end = _num(ply, sans[ply]), _num(ply, line[0]), ply + len(line)
     fill = lambda k: {lg: TX[k][lg].format(played=played, better=better, line=text, good=round(good), bad=round(bad)) for lg in TX[k]}
     last = {lg: (TX["mate"][lg] if b.is_checkmate() else TX["end"][lg].format(mat=_material(b, me, lg))) for lg in TX["end"]}
-    notes = {str(ply): fill("start"), str(ply + 1): fill("line")}
+    notes = {str(ply): fill("start"), str(ply + 1): fill("line" if round(good) != round(bad) else "same")}
     notes[str(end)] = {lg: f"{notes[str(end)][lg]} {last[lg]}" if str(end) in notes else last[lg] for lg in last}
     n = f"{ply // 2 + 1}" + ("." if ply % 2 == 0 else "...")
     return {"moves": " ".join(sans[:ply] + line), "orientation": "white" if me == chess.WHITE else "black", "from_ply": ply,
