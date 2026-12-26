@@ -140,8 +140,8 @@ def ensure(folder, seconds=SECONDS, jobs=None):
             played.push_san(sans[ply])
             bad = None if played.is_game_over() else white_wp(eng().analyse(played, chess.engine.Limit(time=seconds)))
             b.push_san(san)
-            line, good, noisy = [san], None, False
-            # a short line is continued from its last position; a line that ends with a capture or a check goes on until it is quiet
+            line, good, noisy = [san], None, 0
+            # a short line is continued from its last position; a line goes on until two moves in a row are quiet (no capture, no check)
             while not b.is_game_over() and (len(line) < PLIES or (noisy and len(line) < PLIES + EXTRA)):
                 info = eng().analyse(b, chess.engine.Limit(time=seconds))
                 good = white_wp(info) if good is None else good
@@ -151,7 +151,7 @@ def ensure(folder, seconds=SECONDS, jobs=None):
                 for m in pv:
                     if len(line) >= PLIES + EXTRA or (len(line) >= PLIES and not noisy):
                         break
-                    noisy = b.is_capture(m) or b.gives_check(m)
+                    noisy = 2 if b.is_capture(m) or b.gives_check(m) else max(0, noisy - 1)
                     line.append(b.san(m))
                     b.push(m)
             if good is None:  # the better move ends the game
