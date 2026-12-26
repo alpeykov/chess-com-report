@@ -835,6 +835,8 @@ def main():
                                       for lg, v in link.items()}}] + list(spec.get("sections", []))
     if ga and ga.get("viewer"):
         viewers = dict(viewers, **{"game": ga["viewer"]})
+    if ga:  # extra boards for the game page (e.g. puzzle boards on key moves), same format as the others
+        viewers = dict(viewers, **ga.get("extra_viewers", {}))
     for vid, v in viewers.items():
         if "moves" in v:
             src = v["moves"]

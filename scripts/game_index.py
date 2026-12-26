@@ -132,6 +132,7 @@ def main():
     base = json.loads((games[0]["folder"] / "analysis_spec.json").read_text(encoding="utf-8"))
     langs = base.get("langs") or ["en"]
 
+    import better_boards  # a board with the better move under every mistake, for games archived with better_lines.json
     import mates_section  # the "Mates" block, for games archived with mate_check.json (analysed from 2026-11-19 on)
 
     # one page per game; a page newer than its archive files and this script is kept (--all rebuilds every page)
@@ -139,7 +140,7 @@ def main():
     newest_code = max((ROOT / "scripts" / n).stat().st_mtime for n in ("game_index.py", "build_report.py", "last_game_section.py", "mates_section.py", "mate_check.py"))
     for gm in games:
         page = out / f"game-{gm['id']}.html"
-        src = max((gm["folder"] / n).stat().st_mtime for n in ("analysis_spec.json", "game.pgn", "mate_check.json") if (gm["folder"] / n).exists())
+        src = max((gm["folder"] / n).stat().st_mtime for n in ("analysis_spec.json", "game.pgn", "mate_check.json", "better_lines.json") if (gm["folder"] / n).exists())
         if not a.all and page.exists() and page.stat().st_mtime > max(src, newest_code):
             continue
         built += 1
@@ -150,6 +151,7 @@ def main():
         spec = json.loads(raw)
         spec["subtitle"] = nav(a.home)
         add_opening_boards(spec, gm["folder"])
+        better_boards.add_to_spec(spec, gm["folder"], gm["folder"] / "game.pgn")
         mates_section.add_to_spec(spec, gm["folder"], gm["folder"] / "game.pgn")
         build(spec, gm["folder"] / "game.pgn", out / f"game-{gm['id']}.html")
 

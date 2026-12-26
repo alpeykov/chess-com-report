@@ -7,6 +7,7 @@ Creates game_analysis/<date>_<white>-<black>_<game id>/ with
   sf_last.json        Stockfish evaluations (when present)
   last_extra.json     puzzles, threats, clock, opponent's mistakes, opening, comparison (when present)
   mate_check.json     forced mates (mate_check.py, when it was run for this game)
+  better_lines.json   Stockfish's line after the better move of every mistake in the table (better_boards.py)
   analysis_spec.json  the spec's game_analysis and the viewers it uses
   analysis.html       that analysis alone as a page (board, table, puzzles; BG/EN/FR like the report)
 Run it after the report is rebuilt; running it again for the same game overwrites that folder.
@@ -69,6 +70,8 @@ def main():
     if r.returncode:
         print(r.stdout + r.stderr)
         sys.exit("analysis.html was not built")
+    import better_boards  # a board with the better move under every mistake (game_index.py puts them in the page)
+    better_boards.ensure(dest)
     print(f"archived: {dest}")
 
 
